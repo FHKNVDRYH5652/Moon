@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon Light Number Panel</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  min-height:100vh;
+  background:#000;
+  font-family:'Segoe UI',sans-serif;
+  overflow:hidden;
+  user-select:none;
+}
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background:url('moon.png') center/cover no-repeat;
+  opacity:0.22;
+  z-index:0;
+}
+
+/* ===== KEY LOCK SCREEN ===== */
+#lockScreen {
+  position:fixed;
+  inset:0;
+  z-index:999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,0.96);
+}
+#lockScreen::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(204,0,204,0.18) 0%, transparent 65%),
+    radial-gradient(ellipse at 50% 100%, rgba(51,0,51,0.25) 0%, transparent 60%);
+}
+.lock-card {
+  position:relative;
+  width:310px;
+  background:#000;
+  border:2px solid #cc00cc;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 0 30px rgba(204,0,204,0.4), 0 0 60px rgba(204,0,204,0.15);
+}
+.lock-header {
+  background:#000;
+  border-bottom:2px solid #cc00cc;
+  padding:14px 10px;
+  text-align:center;
+}
+.lock-logo {
+  font-size:30px;
+  margin-bottom:6px;
+  animation:spinSlow 4s linear infinite;
+  display:inline-block;
+}
+@keyframes spinSlow {
+  0%   { transform:rotate(0deg) scale(1); filter:drop-shadow(0 0 6px #cc00cc); }
+  50%  { transform:rotate(180deg) scale(1.15); filter:drop-shadow(0 0 18px #ff2255); }
+  100% { transform:rotate(360deg) scale(1); filter:drop-shadow(0 0 6px #cc00cc); }
+}
+.lock-title {
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:2px;
+  background:linear-gradient(90deg,#ff2255,#cc00cc,#3399ff,#cc00cc,#ff2255);
+  background-size:300%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:tb 2s linear infinite;
+}
+.lock-sub {
+  font-size:10px;
+  color:#660066;
+  letter-spacing:1px;
+  margin-top:3px;
+}
+.lock-body {
+  padding:22px 18px 18px;
+  background:#000;
+}
+.lock-lbl {
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2px;
+  color:#cc00cc;
+  margin-bottom:8px;
+  text-shadow:0 0 8px #cc00cc;
+}
+.key-input-wrap {
+  position:relative;
+  margin-bottom:14px;
+}
+.key-input {
+  width:100%;
+  background:#0a000a;
+  border:1.5px solid #440044;
+  border-radius:6px;
+  color:#ff2255;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:2px;
+  padding:11px 42px 11px 14px;
+  outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+  font-family:'Segoe UI',sans-serif;
+}
+.key-input::placeholder { color:#330033; letter-spacing:1px; font-weight:400; }
+.key-input:focus {
+  border-color:#cc00cc;
+  box-shadow:0 0 12px rgba(204,0,204,0.35);
+}
+.key-input.err {
+  border-color:#ff2255;
+  box-shadow:0 0 12px rgba(255,34,85,0.5);
+  animation:shake 0.4s ease-out;
+}
+.key-input.ok {
+  border-color:#00cc77;
+  box-shadow:0 0 14px rgba(0,204,119,0.5);
+}
+.eye-btn {
+  position:absolute;
+  right:10px; top:50%;
+  transform:translateY(-50%);
+  background:none;
+  border:none;
+  cursor:pointer;
+  font-size:16px;
+  color:#660066;
+  transition:color 0.2s;
+  padding:4px;
+}
+.eye-btn:hover { color:#cc00cc; }
+@keyframes shake {
+  0%,100% { transform:translateX(0); }
+  20%      { transform:translateX(-8px); }
+  40%      { transform:translateX(8px); }
+  60%      { transform:translateX(-5px); }
+  80%      { transform:translateX(5px); }
+}
+.lock-msg {
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1px;
+  min-height:16px;
+  margin-bottom:14px;
+  text-align:center;
+}
+.lock-msg.err { color:#ff2255; text-shadow:0 0 8px rgba(255,34,85,0.6); }
+.lock-msg.ok  { color:#00ee88; text-shadow:0 0 8px rgba(0,238,136,0.6); }
+.unlock-btn {
+  width:100%;
+  padding:11px;
+  background:linear-gradient(135deg,#330033,#1a0026,#000033);
+  border:1.5px solid #cc00cc;
+  border-radius:6px;
+  color:#fff;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:2.5px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:box-shadow 0.2s, transform 0.1s;
+}
+.unlock-btn::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,rgba(204,0,204,0.2),transparent);
+  transform:translateX(-100%);
+  transition:transform 0.5s;
+}
+.unlock-btn:hover {
+  box-shadow:0 0 18px rgba(204,0,204,0.6);
+}
+.unlock-btn:hover::before { transform:translateX(100%); }
+.unlock-btn:active { transform:scale(0.97); }
+.btn-txt {
+  background:linear-gradient(90deg,#ff2255,#cc00cc,#3399ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.lock-footer {
+  border-top:1px solid #220022;
+  padding:8px 10px;
+  background:#030003;
+  text-align:center;
+}
+.lock-footer span {
+  font-size:9px;
+  color:#440044;
+  letter-spacing:1.5px;
+}
+.lock-attempts {
+  font-size:10px;
+  color:#550044;
+  text-align:center;
+  margin-bottom:10px;
+  letter-spacing:1px;
+}
+.lock-attempts span { color:#ff2255; }
+
+/* ===== PARTICLES ===== */
+.particle {
+  position:fixed;
+  width:2px; height:2px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:998;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp {
+  0%   { transform:translateY(0) translateX(0) scale(1); opacity:0.7; }
+  100% { transform:translateY(-100vh) translateX(var(--dx)) scale(0); opacity:0; }
+}
+
+/* SUCCESS FLASH */
+#successFlash {
+  position:fixed;
+  inset:0;
+  background:rgba(0,238,136,0.08);
+  z-index:9999;
+  pointer-events:none;
+  display:none;
+  animation:flashIn 0.6s ease-out forwards;
+}
+@keyframes flashIn {
+  0%   { opacity:1; }
+  100% { opacity:0; }
+}
+
+/* ===== MAIN PANELS (hidden initially) ===== */
+#mainPanels { display:none; }
+
+.fbox {
+  position:fixed;
+  cursor:grab;
+  z-index:100;
+  touch-action:none;
+}
+.fbox:active { cursor:grabbing; }
+
+/* ===== BOX 1 ===== */
+#box1 { top:55px; left:calc(50% - 120px); width:240px; }
+.b1-wrap {
+  background:#000;
+  border:2px solid #cc00cc;
+  border-radius:5px;
+  overflow:hidden;
+}
+.b1-title {
+  background:#000;
+  border-bottom:2px solid #cc00cc;
+  text-align:center;
+  padding:8px 6px;
+}
+.b1-title span {
+  font-size:12.5px;
+  font-weight:900;
+  letter-spacing:1px;
+  background:linear-gradient(90deg,#ff2255,#3399ff,#ff2255);
+  background-size:200%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:tb 1.6s linear infinite;
+}
+.b1-num-area {
+  background:#000;
+  min-height:140px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.big-num {
+  font-size:110px;
+  font-weight:900;
+  color:#ff0000;
+  line-height:1;
+  text-shadow:0 0 16px #ff0000, 0 0 35px rgba(255,0,0,0.35);
+  transition:all 0.12s;
+  text-align:center;
+  min-width:90px;
+}
+@keyframes pop {
+  0%   { transform:scale(1.5); }
+  60%  { transform:scale(0.95); }
+  100% { transform:scale(1); }
+}
+.big-num.pop { animation:pop 0.3s ease-out forwards; }
+.b1-btns {
+  display:flex;
+  border-top:2px solid #cc00cc;
+  background:#000;
+}
+.b1-btn {
+  flex:1;
+  padding:10px 2px;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:1.5px;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  transition:filter 0.12s,transform 0.1s;
+}
+.b1-btn:not(:last-child) { border-right:1px solid #330033; }
+.b1-btn.eb { color:#ff2255; animation:gr 1.8s ease-in-out infinite alternate; }
+.b1-btn.sb { color:#3399ff; animation:gb 1.8s ease-in-out infinite alternate; }
+.b1-btn.hb { color:#ff2255; animation:gr 1.8s ease-in-out infinite alternate; }
+.b1-btn:hover { filter:brightness(1.7); }
+.b1-btn:active { transform:scale(0.94); }
+
+/* ===== BOX 2 ===== */
+#box2 { top:430px; left:calc(50% - 170px); width:230px; }
+.b2-wrap {
+  background:#000;
+  border:2px solid #cc00cc;
+  border-radius:5px;
+  overflow:hidden;
+}
+.b2-title {
+  background:#000;
+  border-bottom:2px solid #cc00cc;
+  text-align:center;
+  padding:8px 6px;
+}
+.b2-title span {
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:2.5px;
+  background:linear-gradient(90deg,#ff2255,#3399ff,#ff2255);
+  background-size:200%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:tb 1.6s linear infinite;
+}
+.aio-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:11px 13px;
+  border-bottom:1px solid #1a001a;
+}
+.aio-lbl { font-size:13px; font-weight:500; color:#ccc; }
+.tog {
+  position:relative;
+  width:46px; height:24px;
+  cursor:pointer;
+}
+.tog-track {
+  position:absolute; inset:0;
+  border-radius:12px;
+  background:#222;
+  border:1px solid #444;
+  transition:all 0.3s;
+}
+.tog-thumb {
+  position:absolute;
+  top:3px; left:3px;
+  width:18px; height:18px;
+  border-radius:50%;
+  background:#555;
+  transition:all 0.3s;
+}
+.tog.on .tog-track { background:#002a1a; border-color:#00cc77; box-shadow:0 0 10px #00cc77; }
+.tog.on .tog-thumb { left:25px; background:#00ee88; box-shadow:0 0 8px #00ee88; }
+.status-row {
+  padding:10px 13px;
+  border-bottom:1px solid #1a001a;
+}
+.st-txt { font-size:13px; color:#999; transition:color 0.3s; }
+.st-txt.on { color:#00ee88; text-shadow:0 0 7px #00ee88; }
+.tv-row {
+  padding:10px 13px;
+  border-bottom:2px solid #cc00cc;
+}
+.tv-lbl {
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:2px;
+  background:linear-gradient(90deg,#ff2255,#3399ff,#ff2255);
+  background-size:200%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:tb 1.6s linear infinite;
+}
+.b2-btns {
+  display:flex;
+  background:#000;
+  border-top:none;
+}
+.b2-btn {
+  flex:1;
+  padding:9px 2px;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:1.5px;
+  border:none;
+  background:transparent;
+  cursor:pointer;
+  color:#ff2255;
+  animation:gr 1.8s ease-in-out infinite alternate;
+  transition:filter 0.12s;
+}
+.b2-btn:not(:last-child) { border-right:1px solid #330033; }
+.b2-btn:hover { filter:brightness(1.7); }
+.b2-btn:active { transform:scale(0.94); }
+
+/* KEYFRAMES */
+@keyframes tb {
+  0%   { background-position:0%;   filter:brightness(1); }
+  50%  { background-position:100%; filter:brightness(2); }
+  100% { background-position:0%;   filter:brightness(1); }
+}
+@keyframes gr {
+  0%   { text-shadow:0 0 4px #ff2255; }
+  100% { text-shadow:0 0 16px #ff2255, 0 0 30px rgba(255,34,85,0.5); }
+}
+@keyframes gb {
+  0%   { text-shadow:0 0 4px #3399ff; }
+  100% { text-shadow:0 0 16px #3399ff, 0 0 30px rgba(51,153,255,0.5); }
+}
+</style>
+</head>
+<body>
+
+<!-- SUCCESS FLASH -->
+<div id="successFlash"></div>
+
+<!-- ===== LOCK SCREEN ===== -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-header">
+      <div class="lock-logo">🔐</div>
+      <div class="lock-title">MOON LIGHT SECURITY</div>
+      <div class="lock-sub">PROTECTED ACCESS SYSTEM</div>
+    </div>
+    <div class="lock-body">
+      <div class="lock-lbl">🔑 ENTER SECURITY KEY</div>
+      <div class="key-input-wrap">
+        <input
+          class="key-input"
+          id="keyInput"
+          type="password"
+          placeholder="Enter your key..."
+          autocomplete="off"
+          spellcheck="false"
+          onkeydown="if(event.key==='Enter')doUnlock()"
+          oninput="clearErr()"
+        />
+        <button class="eye-btn" id="eyeBtn" onclick="toggleEye()">👁</button>
+      </div>
+      <div class="lock-msg" id="lockMsg"></div>
+      <div class="lock-attempts" id="attTxt">Attempts remaining: <span id="attNum">5</span></div>
+      <button class="unlock-btn" onclick="doUnlock()">
+        <span class="btn-txt">⚡ UNLOCK PANEL ⚡</span>
+      </button>
+    </div>
+    <div class="lock-footer">
+      <span>MOON LIGHT NUMBER PANEL &nbsp;•&nbsp; SECURE MODE</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN PANELS ===== -->
+<div id="mainPanels">
+
+  <!-- BOX 1 -->
+  <div class="fbox" id="box1">
+    <div class="b1-wrap">
+      <div class="b1-title"><span>MOON LIGHT NUMBER PANEL</span></div>
+      <div class="b1-num-area" id="na">
+        <div class="big-num" id="nv">–</div>
+      </div>
+      <div class="b1-btns">
+        <button class="b1-btn eb" onclick="doExit()">EXIT</button>
+        <button class="b1-btn sb" onclick="doShow()">SHOW</button>
+        <button class="b1-btn hb" onclick="doHide()">HIDE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOX 2 AIO -->
+  <div class="fbox" id="box2">
+    <div class="b2-wrap">
+      <div class="b2-title"><span>AIO</span></div>
+      <div class="aio-row">
+        <span class="aio-lbl">WINGO 1 MIN</span>
+        <div class="tog" id="t1" onclick="tog('t1')">
+          <div class="tog-track"></div><div class="tog-thumb"></div>
+        </div>
+      </div>
+      <div class="aio-row">
+        <span class="aio-lbl">WINGO HACK</span>
+        <div class="tog" id="t2" onclick="tog('t2')">
+          <div class="tog-track"></div><div class="tog-thumb"></div>
+        </div>
+      </div>
+      <div class="status-row">
+        <span class="st-txt" id="stxt">Status :- Offline</span>
+      </div>
+      <div class="tv-row">
+        <div class="tv-lbl">NUMBER HACK</div>
+      </div>
+      <div class="b2-btns">
+        <button class="b2-btn" onclick="document.getElementById('box2').style.display='none'">EXIT</button>
+        <button class="b2-btn" onclick="document.getElementById('box2').style.visibility='hidden';setTimeout(()=>document.getElementById('box2').style.visibility='',3000)">HIDE</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /mainPanels -->
+
+<script>
+/* ===== PARTICLES ===== */
+(function(){
+  const colors=['#cc00cc','#ff2255','#3399ff','#ff00ff'];
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    p.style.cssText=`
+      left:${Math.random()*100}vw;
+      bottom:${Math.random()*20}px;
+      background:${c};
+      box-shadow:0 0 4px ${c};
+      animation-duration:${4+Math.random()*8}s;
+      animation-delay:${Math.random()*5}s;
+      --dx:${(Math.random()-0.5)*80}px;
+      width:${1+Math.random()*2}px;
+      height:${1+Math.random()*2}px;
+    `;
+    document.body.appendChild(p);
+  }
+})();
+
+/* ===== LOCK SYSTEM ===== */
+const SECRET_KEY = 'Mickeybhai91456';
+let attempts = 5;
+let locked = false;
+
+function clearErr(){
+  const ki=document.getElementById('keyInput');
+  ki.classList.remove('err');
+  document.getElementById('lockMsg').textContent='';
+  document.getElementById('lockMsg').className='lock-msg';
+}
+
+function toggleEye(){
+  const ki=document.getElementById('keyInput');
+  const eb=document.getElementById('eyeBtn');
+  if(ki.type==='password'){ ki.type='text'; eb.textContent='🙈'; }
+  else { ki.type='password'; eb.textContent='👁'; }
+}
+
+function doUnlock(){
+  if(locked) return;
+  const val=document.getElementById('keyInput').value;
+  const ki=document.getElementById('keyInput');
+  const msg=document.getElementById('lockMsg');
+  const attNum=document.getElementById('attNum');
+  const attTxt=document.getElementById('attTxt');
+
+  if(val===SECRET_KEY){
+    ki.classList.add('ok');
+    msg.textContent='✅ ACCESS GRANTED — WELCOME!';
+    msg.className='lock-msg ok';
+    const sf=document.getElementById('successFlash');
+    sf.style.display='block';
+    setTimeout(()=>{ sf.style.display='none'; },700);
+    setTimeout(()=>{
+      document.getElementById('lockScreen').style.display='none';
+      document.getElementById('mainPanels').style.display='block';
+    },900);
+  } else {
+    attempts--;
+    ki.classList.add('err');
+    if(attempts<=0){
+      locked=true;
+      msg.textContent='🚫 ACCESS DENIED — TOO MANY ATTEMPTS!';
+      msg.className='lock-msg err';
+      attTxt.innerHTML='<span style="color:#ff2255;letter-spacing:1px;font-size:11px;">⛔ PANEL LOCKED — RELOAD PAGE</span>';
+      ki.disabled=true;
+      document.querySelector('.unlock-btn').disabled=true;
+      document.querySelector('.unlock-btn').style.opacity='0.4';
+    } else {
+      attNum.textContent=attempts;
+      if(attempts===1){
+        msg.textContent='⚠️ WRONG KEY — LAST ATTEMPT!';
+        attNum.style.color='#ff2255';
+      } else {
+        msg.textContent='❌ WRONG KEY — TRY AGAIN';
+      }
+      msg.className='lock-msg err';
+      setTimeout(()=>{ ki.classList.remove('err'); },500);
+    }
+  }
+}
+
+/* ===== DRAG ===== */
+function drag(el){
+  let ox,oy,sx,sy;
+  const dn=e=>{
+    const p=e.touches?e.touches[0]:e;
+    ox=el.offsetLeft; oy=el.offsetTop;
+    sx=p.clientX; sy=p.clientY;
+    document.addEventListener('mousemove',mv);
+    document.addEventListener('mouseup',up);
+    document.addEventListener('touchmove',mv,{passive:false});
+    document.addEventListener('touchend',up);
+  };
+  const mv=e=>{
+    e.preventDefault();
+    const p=e.touches?e.touches[0]:e;
+    el.style.left=(ox+p.clientX-sx)+'px';
+    el.style.top=(oy+p.clientY-sy)+'px';
+    el.style.transform='none';
+  };
+  const up=()=>{
+    document.removeEventListener('mousemove',mv);
+    document.removeEventListener('mouseup',up);
+    document.removeEventListener('touchmove',mv);
+    document.removeEventListener('touchend',up);
+  };
+  el.addEventListener('mousedown',dn);
+  el.addEventListener('touchstart',dn,{passive:false});
+}
+drag(document.getElementById('box1'));
+drag(document.getElementById('box2'));
+
+/* ===== NUMBER PANEL ===== */
+const nv=document.getElementById('nv');
+const na=document.getElementById('na');
+function doShow(){
+  na.style.display='flex';
+  nv.classList.remove('pop');
+  void nv.offsetWidth;
+  nv.textContent=Math.floor(Math.random()*10);
+  nv.classList.add('pop');
+}
+function doHide(){ na.style.display='none'; }
+function doExit(){ nv.textContent='–'; na.style.display='flex'; }
+
+/* ===== AIO TOGGLE ===== */
+function tog(id){
+  document.getElementById(id).classList.toggle('on');
+  const a=document.getElementById('t1').classList.contains('on');
+  const b=document.getElementById('t2').classList.contains('on');
+  const s=document.getElementById('stxt');
+  if(a||b){ s.textContent='Status :- Online'; s.classList.add('on'); }
+  else { s.textContent='Status :- Offline'; s.classList.remove('on'); }
+}
+</script>
+</body>
+</html>
